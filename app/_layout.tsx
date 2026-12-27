@@ -4,6 +4,18 @@ import { useEffect } from "react";
 import { refreshRooms } from "../service/api";
 import "../global.css";
 
+const roomNavigation = {
+  headerBackVisible: false,
+  headerLeft: () => (
+    <Link href="/" replace asChild>
+      <Pressable accessibilityRole="link" accessibilityLabel="Back to rooms"
+        style={{backgroundColor:"#244453",paddingHorizontal:12,paddingVertical:8,borderRadius:8,marginRight:12}}>
+        <Text style={{color:"#ffffff",fontWeight:"600",fontSize:16}}>← Rooms</Text>
+      </Pressable>
+    </Link>
+  ),
+};
+
 export default function StackRoute() {
   useEffect(() => {
     let stopped = false;
@@ -22,21 +34,9 @@ export default function StackRoute() {
       headerTitleStyle: { fontWeight: "bold", fontSize: 22 },
     }}>
       <Stack.Screen name="index" options={{ title: "Thermostats" }} />
-      <Stack.Screen name="settings/[id]" options={{
-        title: "Room settings",
-        headerBackVisible: false,
-        headerLeft: () => (
-          <Link href="/" replace asChild>
-            <Pressable
-              accessibilityRole="link"
-              accessibilityLabel="Back to rooms"
-              style={{ backgroundColor: "#244453", paddingHorizontal: 12, paddingVertical: 8, borderRadius: 8, marginRight: 12 }}
-            >
-              <Text style={{ color: "#ffffff", fontWeight: "600", fontSize: 16 }}>← Rooms</Text>
-            </Pressable>
-          </Link>
-        ),
-      }} />
+      <Stack.Screen name="settings/[id]" options={{ title: "Room settings", ...roomNavigation }} />
+      <Stack.Screen name="history/[id]" options={{ title: "History", ...roomNavigation }} />
     </Stack>
   );
 }
+

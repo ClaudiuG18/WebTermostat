@@ -41,3 +41,29 @@ test("bench refuses missing token and non-origin upstream",()=>{
   assert.throws(()=>createBenchServer({backendUrl:"http://localhost:8788",operatorToken:"",root:"dist"}));
   assert.throws(()=>createBenchServer({backendUrl:"http://localhost:8788/api/server",operatorToken:TOKEN,root:"dist"}));
 });
+
+test("history proxy permits only read-only history routes with server token",async t=>{
+  const seen=[];
+  const backend=http.createServer((req,res)=>{
+    seen.push(req.url);
+    assert.equal(req.method,"GET");
+    assert.equal(req.headers.authorization,"Bearer "+TOKEN);
+    res.writeHead(200,{"Content-Type":"application/json"});
+    res.end(JSON.stringify({ok:true}));
+  });
+  const backendUrl=await listen(backend,t);
+  const root=await fs.mkdtemp(path.join(os.tmpdir(),"expo-history-"));
+  t.after(()=>fs.rm(root,{recursive:true,force:true}));
+  await fs.writeFile(path.join(root,"index.html"),"<html>Bench</html>");
+  const base=await listen(createBenchServer({backendUrl,operatorToken:TOKEN,root}),t);
+  assert.equal((await fetch(base+"/history/Test1")).status,200);
+  const query="?deviceId=Test1&from=1&to=2";
+  assert.equal((await fetch(base+"/api/history"+query+"&limit=5000")).status,200);
+  assert.equal((await fetch(base+"/api/history/daily"+query)).status,200);
+  assert.equal((await fetch(base+"/api/history"+query,{method:"POST"})).status,405);
+  assert.equal((await fetch(base+"/api/history"+query,{headers:{Origin:"https://other.invalid"}})).status,403);
+  assert.equal((await fetch(base+"/api/history"+query+"&deviceId=Other")).status,400);
+  assert.equal((await fetch(base+"/api/history"+query+"&redirect=http://example.invalid")).status,400);
+  assert.equal((await fetch(base+"/api/commands"+query)).status,404);
+  assert.deepEqual(seen,["/api/history"+query+"&limit=5000","/api/history/daily"+query]);
+});

@@ -1,5 +1,5 @@
 import { Picker } from "@react-native-picker/picker";
-import { useLocalSearchParams } from "expo-router";
+import { Link, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { canControl, commandLabel, measurement, parsePickerValue } from "../../service/contract";
@@ -53,6 +53,11 @@ function Details({ room }: { room: SensorData }) {
       <View className="w-full" style={{ maxWidth: 720 }}>
         <Text className="text-3xl text-white font-bold mb-2">{room.id}</Text>
         <Text className="text-slate-300 mb-4">{connection !== "ready" ? "Stale data" : room.online ? "Online" : "Offline"} · Protocol {room.protocolVersion}</Text>
+        <Link href={{pathname:"/history/[id]",params:{id:room.id}}} asChild>
+          <Pressable accessibilityRole="link" style={{backgroundColor:"#244453",padding:12,borderRadius:10,marginBottom:14,alignItems:"center"}}>
+            <Text style={{color:"#fff",fontWeight:"600"}}>View history →</Text>
+          </Pressable>
+        </Link>
         <View className="bg-slate-800 rounded-2xl p-5 mb-4">
           <Text className="text-white text-2xl font-semibold mb-2">{measurement(room.temp, room.sensorValid, "°C")}</Text>
           <Text className="text-slate-300 mb-4">Reported setpoint: {room.setpoint}°C · Calibration: {room.calibTemp}°C</Text>
@@ -103,3 +108,4 @@ export default function Settings() {
   if (!room) return <View className="flex-1 bg-slate-950 p-5"><Text className="text-white">{connection === "loading" ? "Connecting…" : connection === "error" ? "Unable to load device" : "Room not found"}</Text></View>;
   return <Details key={room.id} room={room} />;
 }
+

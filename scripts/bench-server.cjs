@@ -56,12 +56,29 @@ function createBenchServer({ backendUrl, operatorToken, root }) {
           return json(res, result.status, payload);
         } catch { return json(res, 503, {error:"Backend unavailable"}); }
       }
+      if (url.pathname === "/api/history" || url.pathname === "/api/history/daily") {
+        if (req.method !== "GET") return json(res, 405, {error:"Method not allowed"});
+        if (req.headers.origin && req.headers.origin !== "http://" + req.headers.host) return json(res, 403, {error:"Invalid origin"});
+        if (req.headers["sec-fetch-site"] === "cross-site") return json(res, 403, {error:"Cross-site request"});
+        const allowed = new Set(["deviceId","from","to"]);
+        if (url.pathname === "/api/history") allowed.add("limit");
+        for (const key of url.searchParams.keys()) {
+          if (!allowed.has(key) || url.searchParams.getAll(key).length !== 1) return json(res, 400, {error:"Invalid query"});
+        }
+        try {
+          const result = await fetch(new URL(url.pathname + url.search, upstream), {
+            method: "GET", redirect: "error", signal: AbortSignal.timeout(8000),
+            headers: { Authorization: "Bearer " + operatorToken },
+          });
+          return json(res, result.status, await result.json());
+        } catch { return json(res, 503, {error:"Backend unavailable"}); }
+      }
       if (url.pathname.startsWith("/api/")) return json(res, 404, {error:"Route not available"});
       if (!["GET", "HEAD"].includes(req.method)) return json(res, 405, {error:"Method not allowed"});
       const decoded = decodeURIComponent(url.pathname);
       if (decoded.includes("\\") || decoded.includes("\0") || decoded.split("/").some(part => part.startsWith("."))) return json(res, 404, {error:"Not found"});
       let file = path.resolve(staticRoot, "." + decoded);
-      if (decoded === "/" || /^\/settings\/[^/]+\/?$/.test(decoded)) file = path.join(staticRoot, "index.html");
+      if (decoded === "/" || /^\/(?:settings|history)\/[^/]+\/?$/.test(decoded)) file = path.join(staticRoot, "index.html");
       if (!file.startsWith(staticRoot + path.sep)) return json(res, 404, {error:"Not found"});
       const real = await fs.realpath(file);
       if (!real.startsWith(staticRoot + path.sep) || !(await fs.stat(real)).isFile()) return json(res, 404, {error:"Not found"});
@@ -88,3 +105,4 @@ if (require.main === module) {
   }).catch(error => { console.error("Bench startup failed:", error.message); process.exitCode = 1; });
 }
 module.exports = { createBenchServer };
+

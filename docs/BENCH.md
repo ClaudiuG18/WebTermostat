@@ -8,9 +8,9 @@ configuration during this test.
 
 The exported web application requests /api/server relative to its own
 origin. The loopback-only Node bench server serves the exported files
-and forwards this single API route with the operator bearer token
+and forwards the control route and two read-only history routes with the operator bearer token
 loaded from a private environment file. It does not expose the ESP
-telemetry route or history routes. It is not a production web server
+telemetry route or command-event routes. It is not a production web server
 or a user authentication mechanism.
 
 ## Start
@@ -35,8 +35,7 @@ token should be stored in this repository or any Expo public environment
 variable. Open http://127.0.0.1:8080 on the PC.
 
 The script requires a valid operator token and refuses other host
-headers, cross-origin JSON control requests and non-API-server routes
-for backend access. It always listens on loopback. Do not expose it
+headers, cross-origin requests and API paths outside its explicit allowlist for backend access. It always listens on loopback. Do not expose it
 to other hosts. The backend link is HTTP on the isolated bench only.
 
 ## Verification
@@ -54,6 +53,20 @@ to other hosts. The backend link is HTTP on the isolated bench only.
 - A legacy device has no acknowledged command status.
 - Null or invalid sensor measurements must not appear as zero.
 
+## History verification
+
+Open Test1 settings and select View history. Choose 24 hours, 7 days or 30 days
+for minute samples, or a daily period for UTC daily minimum/average/maximum
+statistics (including archived records). Raw history is paginated up to 5,000
+samples per request and uses a fixed end time per load. Missing time intervals
+and invalid sensor readings are not interpolated. The heating chart shows
+observed software command states, not measured relay runtime or energy use.
+
+Refresh reloads the period. Selecting a different period cancels the previous
+browser request. Empty periods and backend failures are distinct states.
+The local proxy exposes only GET /api/history and GET /api/history/daily in
+addition to POST /api/server.
+
 ## Later deployment
 
 Keep the existing production user authentication until a reviewed
@@ -63,6 +76,6 @@ server-to-server requests. Do not reuse the development token, expose
 the backend directly, or put a token in a static bundle. Review the
 actual reverse-proxy configuration before deploying.
 
-History views, command event history and deployment are separate
-follow-up work. The initial CI checks unit tests, TypeScript and web
+Command event history and deployment are separate follow-up work. The initial CI checks unit tests, TypeScript and web
 export; real hardware integration is performed by the tester.
+
