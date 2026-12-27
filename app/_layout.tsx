@@ -1,4 +1,5 @@
-import { Stack } from "expo-router";
+import { Link, Stack } from "expo-router";
+import { Pressable, Text } from "react-native";
 import { useEffect } from "react";
 import { refreshRooms } from "../service/api";
 import "../global.css";
@@ -21,7 +22,21 @@ export default function StackRoute() {
       headerTitleStyle: { fontWeight: "bold", fontSize: 22 },
     }}>
       <Stack.Screen name="index" options={{ title: "Thermostats" }} />
-      <Stack.Screen name="settings/[id]" options={{ title: "Room settings" }} />
+      <Stack.Screen name="settings/[id]" options={{
+        title: "Room settings",
+        headerBackVisible: false,
+        headerLeft: () => (
+          <Link href="/" replace asChild>
+            <Pressable
+              accessibilityRole="link"
+              accessibilityLabel="Back to rooms"
+              style={{ backgroundColor: "#244453", paddingHorizontal: 12, paddingVertical: 8, borderRadius: 8, marginRight: 12 }}
+            >
+              <Text style={{ color: "#ffffff", fontWeight: "600", fontSize: 16 }}>← Rooms</Text>
+            </Pressable>
+          </Link>
+        ),
+      }} />
     </Stack>
   );
 }
