@@ -24,6 +24,8 @@ Vite. The dedicated .NET MAUI clients are unaffected.
 | npm dependency audit | 0 findings at verification time |
 | Desktop Chromium smoke | PASS |
 | Mobile-width Chromium smoke (390 px) | PASS |
+| GitHub Actions (migration commit) | PASS |
+| Windows Test1 bench operation | PASS (tester-reported) |
 
 The browser smoke test used the built static site, the unchanged bench proxy,
 a local authenticated backend and an isolated in-memory SQLite database.
@@ -51,9 +53,18 @@ Vite emits informational bundling warnings for the React Router module-level
 "use client" directive; the SPA build succeeds. No server-component rendering
 is used.
 
+## Bench confirmation and CI
+
+The tester confirmed that the migrated web application works on the Windows
+Test1 bench after receiving the regression checklist. Detailed per-step logs
+were not supplied for this final confirmation; this is a tester-reported result.
+
+[Web CI run 52107654026](https://github.com/ClaudiuG18/Expo_App_Termostat/actions/runs/52107654026)
+for `ddb16ae0cfcb0fc435d38ec677555cb2568ceaad` passed clean installation,
+dependency audit gate, automated tests, TypeScript and web build.
+
 ## Remaining verification
 
-Retest on the Windows bench with the actual Test1 firmware; application
-deployment is not performed by this branch. Production authentication,
+Application deployment is not performed by this branch. Production authentication,
 secure transport, physical relay and thermal/electrical safety remain outside
 the scope of this migration.
