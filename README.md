@@ -23,5 +23,4 @@ The web history page shows temperature, setpoint, humidity, sampled heating requ
 
 The UI displays reported values, distinguishes queued/sent commands from acknowledged application, and retains stale values with a warning instead of replacing them with zero. V1 devices cannot provide ACK confirmation. Physical heating safety, production authentication and secure transport are outside the web bench verification scope.
 
-
-
+See [Web verification report](docs/TEST_REPORT.md) for CI results, bench evidence and remaining release limitations.
