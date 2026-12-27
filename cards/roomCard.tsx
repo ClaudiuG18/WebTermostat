@@ -1,38 +1,22 @@
-import { Link } from "expo-router";
-import { Pressable, Text, View } from "react-native";
+import { Link } from "react-router-dom";
 import { measurement } from "../service/contract";
 import type { SensorData } from "../service/contract";
 
 export function RoomCard({ room, connected }: { room: SensorData; connected: boolean }) {
   const online = connected && room.online;
-  return (
-    <Link href={{ pathname: "/settings/[id]", params: { id: room.id } }} asChild>
-      <Pressable accessibilityRole="button" className="bg-slate-800 rounded-2xl p-5 mb-4 border border-slate-700">
-        <View className="flex-row justify-between items-center mb-5">
-          <Text className="text-2xl font-bold text-white">{room.id}</Text>
-          <Text className={online ? "text-emerald-300" : "text-amber-300"}>
-            {!connected ? "Stale" : room.online ? "Online" : "Offline"}
-          </Text>
-        </View>
-        <View className="flex-row justify-between">
-          <View>
-            <Text className="text-slate-400 text-sm">Temperature</Text>
-            <Text className="text-3xl text-white font-semibold">{measurement(room.temp, room.sensorValid, "°C")}</Text>
-          </View>
-          <View>
-            <Text className="text-slate-400 text-sm">Setpoint</Text>
-            <Text className="text-xl text-white">{room.setpoint}°C</Text>
-          </View>
-          <View>
-            <Text className="text-slate-400 text-sm">Humidity</Text>
-            <Text className="text-xl text-white">{measurement(room.hum, room.sensorValid, "%")}</Text>
-          </View>
-        </View>
-        <Text className="text-slate-300 mt-4">
-          {!online ? "Last report" : room.sensorValid === false ? "Sensor fault" : room.relay === 1 ? "Heating requested" : "Heating off"}
-          {room.commandStatus?.status === "pending" || room.commandStatus?.status === "sent" ? " · Command pending" : ""}
-        </Text>
-      </Pressable>
-    </Link>
-  );
+  return <Link to={"/settings/" + encodeURIComponent(room.id)} className="card room-card">
+    <div className="between room-heading">
+      <h2>{room.id}</h2>
+      <span className={online ? "success" : "warning"}>{!connected ? "Stale" : room.online ? "Online" : "Offline"}</span>
+    </div>
+    <div className="measurements">
+      <div><div className="muted">Temperature</div><div className="temperature">{measurement(room.temp, room.sensorValid, "°C")}</div></div>
+      <div><div className="muted">Setpoint</div><div className="metric">{room.setpoint}°C</div></div>
+      <div><div className="muted">Humidity</div><div className="metric">{measurement(room.hum, room.sensorValid, "%")}</div></div>
+    </div>
+    <p className="muted room-heating">
+      {!online ? "Last report" : room.sensorValid === false ? "Sensor fault" : room.relay === 1 ? "Heating requested" : "Heating off"}
+      {room.commandStatus?.status === "pending" || room.commandStatus?.status === "sent" ? " · Command pending" : ""}
+    </p>
+  </Link>;
 }

@@ -1,22 +1,16 @@
-import { Link, Stack } from "expo-router";
-import { Pressable, Text } from "react-native";
+import { Link, Route, Routes, useLocation } from "react-router-dom";
 import { useEffect } from "react";
 import { refreshRooms } from "../service/api";
-import "../global.css";
+import Home from "./index";
+import Settings from "./settings/[id]";
+import History from "./history/[id]";
+import Commands from "./commands/[id]";
 
-const roomNavigation = {
-  headerBackVisible: false,
-  headerLeft: () => (
-    <Link href="/" replace asChild>
-      <Pressable accessibilityRole="link" accessibilityLabel="Back to rooms"
-        style={{backgroundColor:"#244453",paddingHorizontal:12,paddingVertical:8,borderRadius:8,marginRight:12}}>
-        <Text style={{color:"#ffffff",fontWeight:"600",fontSize:16}}>← Rooms</Text>
-      </Pressable>
-    </Link>
-  ),
-};
-
-export default function StackRoute() {
+const titles: Record<string, string> = {settings: "Room settings", history: "History", commands: "Commands"};
+export default function App() {
+  const { pathname } = useLocation();
+  const isHome = pathname === "/";
+  const title = isHome ? "Thermostats" : titles[pathname.split("/")[1]] ?? "Thermostats";
   useEffect(() => {
     let stopped = false;
     let timer: ReturnType<typeof setTimeout>;
@@ -27,18 +21,23 @@ export default function StackRoute() {
     void poll();
     return () => { stopped = true; clearTimeout(timer); };
   }, []);
-  return (
-    <Stack screenOptions={{
-      headerStyle: { backgroundColor: "#172d3a" },
-      headerTintColor: "#ffffff",
-      headerTitleStyle: { fontWeight: "bold", fontSize: 22 },
-    }}>
-      <Stack.Screen name="index" options={{ title: "Thermostats" }} />
-      <Stack.Screen name="settings/[id]" options={{ title: "Room settings", ...roomNavigation }} />
-      <Stack.Screen name="history/[id]" options={{ title: "History", ...roomNavigation }} />
-      <Stack.Screen name="commands/[id]" options={{ title: "Commands", ...roomNavigation }} />
-    </Stack>
-  );
+  useEffect(() => {
+    document.title = title + " · AppTermostat";
+    window.scrollTo(0, 0);
+  }, [pathname, title]);
+  return <>
+    <header className="app-header">
+      {!isHome && <Link className="nav-button" to="/" replace>← Rooms</Link>}
+      <span>{title}</span>
+    </header>
+    <main>
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/settings/:id" element={<Settings key={pathname} />} />
+        <Route path="/history/:id" element={<History key={pathname} />} />
+        <Route path="/commands/:id" element={<Commands key={pathname} />} />
+        <Route path="*" element={<div className="page narrow"><h1>Page not found</h1><Link to="/">Return to rooms</Link></div>} />
+      </Routes>
+    </main>
+  </>;
 }
-
-

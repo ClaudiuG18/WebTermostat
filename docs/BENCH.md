@@ -6,8 +6,8 @@ Use the spare Test1 ESP and the development backend on port 8788.
 Do not replace the live site's files or modify the production Nginx
 configuration during this test.
 
-The exported web application requests /api/server relative to its own
-origin. The loopback-only Node bench server serves the exported files
+The built React web application requests /api/server relative to its own
+origin. The loopback-only Node bench server serves the built files
 and forwards the control route and explicitly permitted read-only history
 and command routes with the operator bearer token loaded from a private
 environment file. It does not expose the ESP telemetry route. It is not a production web server
@@ -16,7 +16,7 @@ or a user authentication mechanism.
 ## Start
 
 Start the usual authenticated bench backend separately. Then in
-the Expo repository:
+the web repository:
 
 ```powershell
 npm ci
@@ -31,7 +31,7 @@ The example assumes the same PowerShell variable bench used for the
 private backend environment file. If it is unavailable in this shell,
 substitute the actual path to that file without displaying its content.
 Change the IP only if the backend is listening elsewhere. No operator
-token should be stored in this repository or any Expo public environment
+token should be stored in this repository or any client-side Vite environment
 variable. Open http://127.0.0.1:8080 on the PC.
 
 The script requires a valid operator token and refuses other host
@@ -87,6 +87,11 @@ the backend directly, or put a token in a static bundle. Review the
 actual reverse-proxy configuration before deploying.
 
 Deployment remains separate follow-up work. CI checks unit tests, TypeScript
-and web export; real hardware integration is performed by the tester.
+and Vite web build; real hardware integration is performed by the tester.
 
 
+
+React Router uses the same room, settings, history and command URLs. The bench
+proxy already serves index.html for these routes on a direct load or reload.
+A production static web host would need equivalent route fallbacks, without
+routing API paths to the SPA. No production proxy configuration is changed.

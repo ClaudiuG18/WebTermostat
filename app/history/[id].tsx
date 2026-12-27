@@ -1,6 +1,5 @@
-import { useLocalSearchParams } from "expo-router";
+import { useParams } from "react-router-dom";
 import { useEffect, useMemo, useState } from "react";
-import { Pressable, ScrollView, Text, View } from "react-native";
 import { historyRange, historyCharts, loadHistory, fitHistoryRange } from "../../service/history";
 import type { HistoryResult, Preset } from "../../service/history";
 import { HistoryChart } from "../../components/HistoryChart";
@@ -11,7 +10,7 @@ const OPTIONS: { value: Preset; label: string }[] = [
 ];
 
 export default function History() {
-  const {id} = useLocalSearchParams<{id:string}>();
+  const {id} = useParams<{id:string}>();
   const [preset,setPreset] = useState<Preset>("24h");
   const [refresh,setRefresh] = useState(0);
   const [fit,setFit] = useState(false);
@@ -32,27 +31,18 @@ export default function History() {
     return ()=>controller.abort();
   },[id,preset,key]);
   const count=result?(result.range.daily ? result.days.length : result.raw.length):0;
-  return <ScrollView className="flex-1 bg-slate-950" contentContainerStyle={{padding:18,alignItems:"center"}}>
-    <View style={{width:"100%",maxWidth:960}}>
-      <Text className="text-3xl font-bold text-white mb-4">{id} · History</Text>
-      <View style={{flexDirection:"row",flexWrap:"wrap",gap:8,marginBottom:14}}>
-        {OPTIONS.map(opt=><Pressable key={opt.value} accessibilityRole="button" accessibilityState={{selected:preset===opt.value}}
-          onPress={()=>setPreset(opt.value)} style={{backgroundColor:preset===opt.value?"#0f766e":"#334155",padding:10,borderRadius:8}}>
-          <Text style={{color:"#ffffff",fontWeight:"600"}}>{opt.label}</Text>
-        </Pressable>)}
-        <Pressable accessibilityRole="button" accessibilityState={{selected:fit}} onPress={()=>setFit(current=>!current)} style={{backgroundColor:fit?"#0f766e":"#334155",padding:10,borderRadius:8}}>
-          <Text style={{color:"#ffffff",fontWeight:"600"}}>{fit?"Fit data: ON":"Fit data"}</Text>
-        </Pressable>
-        <Pressable accessibilityRole="button" onPress={()=>setRefresh(n=>n+1)} style={{backgroundColor:"#334155",padding:10,borderRadius:8}}>
-          <Text style={{color:"#ffffff",fontWeight:"600"}}>Refresh</Text>
-        </Pressable>
-      </View>
-      {error ? <Text className="text-amber-200 mb-4">{error}</Text> : !result ? <Text className="text-slate-300">Loading history…</Text> : <>
-        <Text className="text-slate-300 mb-4">{count} {result.range.daily?"UTC days":"minute samples"} · {result.range.daily?"Raw and archived daily statistics":"Local times"}{fit?" · Zoomed to recorded data":""}</Text>
-        {count===0 ? <Text className="text-slate-300">No recorded history in this period.</Text> :
-          charts.map(chart=><HistoryChart key={key+chart.title+fit} chart={chart} range={viewport ?? result.range}/>)}
-        {result.range.daily && <Text className="text-slate-400">Daily archive does not retain individual setpoint or heating request samples.</Text>}
-      </>}
-    </View>
-  </ScrollView>;
+  return <section className="page">
+    <h1>{id} · History</h1>
+    <div className="toolbar" aria-label="History period">
+      {OPTIONS.map(opt=><button key={opt.value} aria-pressed={preset===opt.value} onClick={()=>setPreset(opt.value)}>{opt.label}</button>)}
+      <button aria-pressed={fit} onClick={()=>setFit(current=>!current)}>{fit?"Fit data: ON":"Fit data"}</button>
+      <button onClick={()=>setRefresh(n=>n+1)}>Refresh</button>
+    </div>
+    {error ? <p className="warning" role="alert">{error}</p> : !result ? <p className="muted" role="status">Loading history…</p> : <>
+      <p className="muted">{count} {result.range.daily?"UTC days":"minute samples"} · {result.range.daily?"Raw and archived daily statistics":"Local times"}{fit?" · Zoomed to recorded data":""}</p>
+      {count===0 ? <p className="muted">No recorded history in this period.</p> :
+        charts.map(chart=><HistoryChart key={key+chart.title+fit} chart={chart} range={viewport ?? result.range}/>)}
+      {result.range.daily && <p className="subtle">Daily archive does not retain individual setpoint or heating request samples.</p>}
+    </>}
+  </section>;
 }
