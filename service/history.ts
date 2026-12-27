@@ -1,7 +1,7 @@
 export const DAY_MS = 86_400_000;
 const PAGE_LIMIT = 5000;
 const MAX_PAGES = 10;
-export type Preset = "24h" | "7d" | "30d" | "daily30" | "daily365" | "daily1825";
+export type Preset = "1h" | "6h" | "24h" | "7d" | "30d" | "daily30" | "daily365" | "daily1825";
 export type HistoryRange = { from: number; to: number; daily: boolean };
 export type Sample = {
   sampledAt: number; temp: number | null; hum: number | null;
@@ -18,11 +18,24 @@ export type Series = { label: string; color: string; points: Point[]; discrete?:
 export type ChartSpec = { title: string; unit: string; series: Series[]; binary?: boolean };
 
 export function historyRange(preset: Preset, now = Date.now()): HistoryRange {
-  const count = { "24h": 1, "7d": 7, "30d": 30, daily30: 30, daily365: 365, daily1825: 1825 }[preset];
+  const count = { "1h": 1 / 24, "6h": 1 / 4, "24h": 1, "7d": 7, "30d": 30, daily30: 30, daily365: 365, daily1825: 1825 }[preset];
   if (!count || !Number.isSafeInteger(now) || now < count * DAY_MS) throw new Error("Invalid history range");
   const daily = preset.startsWith("daily");
   const to = daily ? Math.floor(now / DAY_MS) * DAY_MS + DAY_MS : now;
   return { from: to - count * DAY_MS, to, daily };
+}
+
+// Only the visual viewport changes. The queried period and stored samples stay intact.
+export function fitHistoryRange(result: HistoryResult): HistoryRange {
+  const { range, raw, days } = result;
+  const times = range.daily ? days.map(d => d.dayStart) : raw.map(s => s.sampledAt);
+  if (!times.length) return range;
+  const first = times[0], last = times[times.length - 1];
+  if (range.daily) {
+    return { ...range, from: first, to: Math.min(range.to, last + DAY_MS) };
+  }
+  const pad = Math.max(60_000, Math.round((last - first) * 0.03));
+  return { ...range, from: Math.max(range.from, first - pad), to: Math.min(range.to, last + pad) };
 }
 
 function obj(value: unknown): Record<string, unknown> {

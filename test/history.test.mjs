@@ -1,6 +1,6 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {historyRange,loadHistory,historyCharts,lineSegments,DAY_MS} from "../service/history.ts";
+import {historyRange,loadHistory,historyCharts,lineSegments,DAY_MS,fitHistoryRange} from "../service/history.ts";
 
 const now=Date.UTC(2026,11,27,12,30);
 const range=historyRange("24h",now);
@@ -68,4 +68,23 @@ test("daily statistics use UTC and min/max/avg without relay history",async()=>{
 test("history errors reject rather than report empty data",async()=>{
   await assert.rejects(loadHistory("Test1",range,undefined,async()=>new Response("",{status:401})),/Authentication/);
   await assert.rejects(loadHistory("Test1",range,undefined,async()=>new Response("",{status:503})),/503/);
+});
+
+test("short periods select exact one-hour and six-hour ranges",()=>{
+  assert.equal(historyRange("1h",now).to-historyRange("1h",now).from,3600000);
+  assert.equal(historyRange("6h",now).to-historyRange("6h",now).from,6*3600000);
+});
+test("fit data zooms to recorded samples without changing query range",async()=>{
+  const first=range.to-1800000;
+  const result=await loadHistory("Test1",range,undefined,async url=>response(url,[part(first),part(first+120000)]));
+  const view=fitHistoryRange(result);
+  assert.ok(view.from < first && view.to > first+120000);
+  assert.ok(view.to-view.from < range.to-range.from);
+  assert.deepEqual(result.range,range);
+  assert.equal(result.raw.length,2);
+});
+test("fit data handles single sample and empty period",async()=>{
+  const result=await loadHistory("Test1",range,undefined,async url=>response(url,[part(range.to-1)]));
+  assert.ok(fitHistoryRange(result).to>fitHistoryRange(result).from);
+  assert.deepEqual(fitHistoryRange({...result,raw:[]}),range);
 });

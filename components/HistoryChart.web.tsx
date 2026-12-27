@@ -6,7 +6,7 @@ import type { HistoryChartProps } from "./HistoryChart.types";
 const HEIGHT = 230, LEFT = 48, RIGHT = 14, TOP = 16, BOTTOM = 34;
 const axisTime = (time: number, daily: boolean, rangeMs: number) => daily ?
   new Intl.DateTimeFormat("en", {month:"short",day:"numeric",year:rangeMs > 366*DAY_MS ? "2-digit":undefined,timeZone:"UTC"}).format(time) :
-  new Intl.DateTimeFormat("en", rangeMs <= DAY_MS ? {hour:"2-digit",minute:"2-digit"} : {month:"short",day:"numeric"}).format(time);
+  new Intl.DateTimeFormat("en", rangeMs <= DAY_MS ? {hour:"2-digit",minute:"2-digit",hourCycle:"h23"} : {month:"short",day:"numeric"}).format(time);
 
 export function HistoryChart({chart,range}: HistoryChartProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
