@@ -10,7 +10,7 @@ const titles: Record<string, string> = {settings: "Room settings", history: "His
 export default function App() {
   const { pathname } = useLocation();
   const isHome = pathname === "/";
-  const title = isHome ? "Thermostats" : titles[pathname.split("/")[1]] ?? "Thermostats";
+  const title = isHome ? "WebTermostat" : titles[pathname.split("/")[1]] ?? "WebTermostat";
   useEffect(() => {
     let stopped = false;
     let timer: ReturnType<typeof setTimeout>;
@@ -22,7 +22,7 @@ export default function App() {
     return () => { stopped = true; clearTimeout(timer); };
   }, []);
   useEffect(() => {
-    document.title = title + " · AppTermostat";
+    document.title = title === "WebTermostat" ? title : title + " · WebTermostat";
     window.scrollTo(0, 0);
   }, [pathname, title]);
   return <>

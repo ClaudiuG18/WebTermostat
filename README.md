@@ -1,4 +1,4 @@
-# AppTermostat Web
+# WebTermostat
 
 A browser-only React, TypeScript and Vite frontend for the AppTermostat system.
 The ESP8266 firmware and Node.js backend remain independent. Android and iOS are
