@@ -1,18 +1,27 @@
 import { Stack } from "expo-router";
-import React from "react";
-import { StyleSheet } from "react-native";
+import { useEffect } from "react";
+import { refreshRooms } from "../service/api";
+import "../global.css";
 
 export default function StackRoute() {
+  useEffect(() => {
+    let stopped = false;
+    let timer: ReturnType<typeof setTimeout>;
+    async function poll() {
+      await refreshRooms();
+      if (!stopped) timer = setTimeout(poll, 2000);
+    }
+    void poll();
+    return () => { stopped = true; clearTimeout(timer); };
+  }, []);
   return (
-    <Stack  screenOptions={{
-    headerStyle: { backgroundColor: "#78929e" },
-    headerTintColor: "#ffffff",
-    headerTitleStyle: { fontWeight: "bold" , fontSize: 24},
-  }}>
-      <Stack.Screen name="index" options={{ title: "Home" }} />
-      <Stack.Screen name="settings/[id]" options={{ title: "Settings" }} />
+    <Stack screenOptions={{
+      headerStyle: { backgroundColor: "#172d3a" },
+      headerTintColor: "#ffffff",
+      headerTitleStyle: { fontWeight: "bold", fontSize: 22 },
+    }}>
+      <Stack.Screen name="index" options={{ title: "Thermostats" }} />
+      <Stack.Screen name="settings/[id]" options={{ title: "Room settings" }} />
     </Stack>
   );
 }
-
-const styles = StyleSheet.create({});

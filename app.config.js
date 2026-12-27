@@ -4,6 +4,7 @@ export default {
     slug: "droidThermo",
     version: "1.0.0",
     orientation: "portrait",
+    web: { output: "single" },
     icon: "./assets/images/icon.png",
     scheme: "droidthermo",
     userInterfaceStyle: "automatic",
@@ -34,3 +35,4 @@ export default {
     },
   },
 };
+

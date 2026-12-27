@@ -1,28 +1,17 @@
-// store/useSensorStore.ts
 import { create } from "zustand";
-
-export type SensorData = {
-  id: string;
-  temp: number;
-  hum: number;
-  setpoint: number;
-  relay: number;
-  calibTemp: number;
-};
+import type { SensorData } from "./contract";
+export type { SensorData } from "./contract";
 
 type Store = {
   rooms: SensorData[];
-  setRooms: (rooms: SensorData[]) => void;
-  updateRoom: (room: SensorData) => void;
+  connection: "loading" | "ready" | "error";
+  error: string | null;
+  submittingId: string | null;
 };
 
-export const useSensorStore = create<Store>((set) => ({
+export const useSensorStore = create<Store>(() => ({
   rooms: [],
-
-  setRooms: (rooms) => set({ rooms }),
-
-  updateRoom: (room) =>
-    set((state) => ({
-      rooms: state.rooms.map((r) => (r.id === room.id ? room : r)),
-    })),
+  connection: "loading",
+  error: null,
+  submittingId: null,
 }));

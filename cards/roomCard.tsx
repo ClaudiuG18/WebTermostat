@@ -1,45 +1,37 @@
 import { Link } from "expo-router";
 import { Pressable, Text, View } from "react-native";
+import { measurement } from "../service/contract";
+import type { SensorData } from "../service/contract";
 
-import "../global.css";
-
-type Props = {
-  id: string;
-  temp: number;
-  hum: number;
-  setpoint: number;
-};
-
-export function RoomCard({ id, temp, hum, setpoint }: Props) {
+export function RoomCard({ room, connected }: { room: SensorData; connected: boolean }) {
+  const online = connected && room.online;
   return (
-    <Link
-      href={{
-        pathname: "/settings/[id]",
-        params: { id },
-      }}
-      asChild
-    >
-      <Pressable>
-        <View
-    className="bg-gray-700 rounded-lg shadow-md flex-column p-5 mb-4"
-    style={{ maxWidth: 600, width: "100%", alignSelf: "center" }}
-  >
-          <Text className="text-3xl font-bold text-white">{id}</Text>
-
-          <View className="flex-row mt-2 justify-between border-b border-gray-500 pb-2">
-            <Text className="text-2xl text-white">Actual </Text>
-            <Text className="text-2xl text-white">Set </Text>
-            <Text className="text-2xl text-white">Hum </Text>
+    <Link href={{ pathname: "/settings/[id]", params: { id: room.id } }} asChild>
+      <Pressable accessibilityRole="button" className="bg-slate-800 rounded-2xl p-5 mb-4 border border-slate-700">
+        <View className="flex-row justify-between items-center mb-5">
+          <Text className="text-2xl font-bold text-white">{room.id}</Text>
+          <Text className={online ? "text-emerald-300" : "text-amber-300"}>
+            {!connected ? "Stale" : room.online ? "Online" : "Offline"}
+          </Text>
+        </View>
+        <View className="flex-row justify-between">
+          <View>
+            <Text className="text-slate-400 text-sm">Temperature</Text>
+            <Text className="text-3xl text-white font-semibold">{measurement(room.temp, room.sensorValid, "°C")}</Text>
           </View>
-
-          <View className="flex-row mt-1 justify-between">
-            <Text className="text-2xl text-white">
-              {Number(temp).toFixed(1)}°C
-            </Text>
-            <Text className="text-2xl text-white">{setpoint}°C</Text>
-            <Text className="text-2xl text-white">{hum}%</Text>
+          <View>
+            <Text className="text-slate-400 text-sm">Setpoint</Text>
+            <Text className="text-xl text-white">{room.setpoint}°C</Text>
+          </View>
+          <View>
+            <Text className="text-slate-400 text-sm">Humidity</Text>
+            <Text className="text-xl text-white">{measurement(room.hum, room.sensorValid, "%")}</Text>
           </View>
         </View>
+        <Text className="text-slate-300 mt-4">
+          {!online ? "Last report" : room.sensorValid === false ? "Sensor fault" : room.relay === 1 ? "Heating requested" : "Heating off"}
+          {room.commandStatus?.status === "pending" || room.commandStatus?.status === "sent" ? " · Command pending" : ""}
+        </Text>
       </Pressable>
     </Link>
   );

@@ -1,45 +1,27 @@
-import { useEffect, useState } from "react";
-import { Text, View } from "react-native";
+import { ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { RoomCard } from "../cards/roomCard";
-import { syncWithServer } from "../service/api";
 import { useSensorStore } from "../service/dataStore";
 
 export default function Home() {
-  const rooms = useSensorStore((state) => state.rooms);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const poll = async () => {
-      await syncWithServer();
-      setLoading(false);
-    };
-
-    poll(); // primul call imediat
-
-    const interval = setInterval(poll, 2000); // ← mai rar, 2s
-    return () => clearInterval(interval);
-  }, []);
-
-  if (loading) {
-    return (
-      <SafeAreaView>
-        <Text className="text-white text-center mt-10">Se conectează...</Text>
-      </SafeAreaView>
-    );
-  }
-
+  const { rooms, connection, error } = useSensorStore();
   return (
-    <SafeAreaView>
-      <View>
-        {rooms.length === 0 ? (
-          <Text className="text-white text-center mt-10">
-            Nu există camere. Verifică ESP-urile.
-          </Text>
-        ) : (
-          rooms.map((room) => <RoomCard key={room.id} {...room} />)
-        )}
-      </View>
+    <SafeAreaView className="flex-1 bg-slate-950">
+      <ScrollView contentContainerStyle={{ padding: 18, alignItems: "center" }}>
+        <View className="w-full" style={{ maxWidth: 720 }}>
+          <Text className="text-3xl font-bold text-white mb-3">Rooms</Text>
+          {connection === "loading" && <Text className="text-slate-300">Connecting…</Text>}
+          {connection === "error" && (
+            <Text className="text-amber-200 bg-slate-800 p-3 rounded-lg mb-4">
+              {error}. Last reported values may be outdated.
+            </Text>
+          )}
+          {connection === "ready" && rooms.length === 0 && (
+            <Text className="text-slate-300">No devices registered.</Text>
+          )}
+          {rooms.map(room => <RoomCard key={room.id} room={room} connected={connection === "ready"} />)}
+        </View>
+      </ScrollView>
     </SafeAreaView>
   );
 }

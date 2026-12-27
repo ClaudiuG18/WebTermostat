@@ -41,3 +41,9 @@ app-example
 # generated native folders
 /ios
 /android
+
+# Private runtime configuration
+.env
+.env.*
+!.env.example
+
