@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { parseResponse, makeCommand, canControl, measurement, commandLabel } from "../service/contract.ts";
+import { parseResponse, makeCommand, canControl, measurement, commandLabel, parsePickerValue } from "../service/contract.ts";
 import { postRoomRequest } from "../service/transport.ts";
 const telemetry = { id:"Test1", temp:17.3, rawTemp:22.3, hum:66, setpoint:19, calibTemp:-5,
   hyst:0.5, relay:1, online:true, protocolVersion:2, sensorValid:true, settingsPersisted:true,
@@ -59,4 +59,21 @@ test("browser posts to same origin without a bearer token", async () => {
 });
 test("browser rejects unauthenticated and conflicting responses", async () => {
   for (const code of [401,409,503]) await assert.rejects(postRoomRequest(undefined,async () => new Response("",{status:code})));
+});
+
+test("web picker string setpoint becomes a numeric command", () => {
+  const value = parsePickerValue("25", [19, 25, 25.5]);
+  assert.equal(value, 25);
+  assert.deepEqual(makeCommand("Test1", {setpoint: value}), {id:"Test1",cmd:{setpoint:25}});
+});
+test("web picker supports decimal and negative calibration values", () => {
+  assert.equal(parsePickerValue("-5.5", [-5.5,-5,0]), -5.5);
+  assert.equal(parsePickerValue(19.5, [19,19.5]), 19.5);
+  assert.deepEqual(makeCommand("Test1",{calibTemp:parsePickerValue("-5",[-5,0])}),{id:"Test1",cmd:{calibTemp:-5}});
+});
+test("picker rejects empty, malformed and unsupported values", () => {
+  for (const input of ["", " ", null, undefined, "0x19", "25°C", "31", NaN, Infinity, true]) {
+    assert.equal(parsePickerValue(input, [0,19,25]), null);
+  }
+  assert.throws(() => makeCommand("Test1",{setpoint:"25"}));
 });

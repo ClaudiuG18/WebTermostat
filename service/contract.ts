@@ -89,6 +89,14 @@ export function parseResponse(value: unknown) {
   return { rooms, commandStatus: commandStatus(data.commandStatus) };
 }
 
+// Web pickers can return a string even when Picker.Item.value is numeric.
+// Normalize only known option values here; the API boundary stays number-only.
+export function parsePickerValue(input: unknown, choices: readonly number[]): number | null {
+  const value = typeof input === "number" ? input :
+    typeof input === "string" && /^-?\d+(?:\.\d+)?$/.test(input) ? Number(input) : NaN;
+  return Number.isFinite(value) && choices.includes(value) ? value : null;
+}
+
 export function makeCommand(id: string, values: ControlValues): ControlCommand {
   if (typeof id !== "string" || !id.trim() || id.length > 64) throw new Error("Invalid device ID");
   const cmd: ControlValues = {};

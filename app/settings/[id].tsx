@@ -2,7 +2,7 @@ import { Picker } from "@react-native-picker/picker";
 import { useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
-import { canControl, commandLabel, measurement } from "../../service/contract";
+import { canControl, commandLabel, measurement, parsePickerValue } from "../../service/contract";
 import type { ControlValues, SensorData } from "../../service/contract";
 import { submitSettings } from "../../service/api";
 import { useSensorStore } from "../../service/dataStore";
@@ -17,7 +17,10 @@ function Options({ label, value, options, enabled, change }: {
   return <View className="mb-4">
     <Text className="text-slate-300 mb-2">{label}</Text>
     <View className="bg-white rounded-lg overflow-hidden">
-      <Picker enabled={enabled} selectedValue={value} onValueChange={change} style={{color:"#172d3a"}}>
+      <Picker enabled={enabled} selectedValue={value} onValueChange={input => {
+        const selected = parsePickerValue(input, choices);
+        if (selected !== null) change(selected);
+      }} style={{color:"#172d3a", minHeight: 44, width: "100%"}}>
         {choices.map(v => <Picker.Item key={v} label={String(v) + " °C"} value={v} />)}
       </Picker>
     </View>
@@ -58,7 +61,7 @@ function Details({ room }: { room: SensorData }) {
           <Options label="New calibration" options={calibrations} value={draft.calibTemp ?? room.calibTemp} enabled={enabled}
             change={v => { if (enabled) setDraft(d => ({...d, calibTemp: v})); }} />
           <Pressable accessibilityRole="button" disabled={!canSave} onPress={save}
-            className={canSave ? "bg-teal-700 rounded-lg p-4" : "bg-slate-600 rounded-lg p-4"}>
+            style={{ backgroundColor: canSave ? "#0f766e" : "#475569", borderRadius: 10, padding: 14, alignItems: "center" }}>
             <Text className="text-white text-center font-semibold">{submittingId === room.id ? "Submitting…" : "Apply settings"}</Text>
           </Pressable>
           {notice && <Text className="text-amber-200 mt-3">{notice}</Text>}
