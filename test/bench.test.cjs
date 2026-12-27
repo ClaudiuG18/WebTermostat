@@ -64,6 +64,27 @@ test("history proxy permits only read-only history routes with server token",asy
   assert.equal((await fetch(base+"/api/history"+query,{headers:{Origin:"https://other.invalid"}})).status,403);
   assert.equal((await fetch(base+"/api/history"+query+"&deviceId=Other")).status,400);
   assert.equal((await fetch(base+"/api/history"+query+"&redirect=http://example.invalid")).status,400);
-  assert.equal((await fetch(base+"/api/commands"+query)).status,404);
+  assert.equal((await fetch(base+"/api/commands"+query)).status,400);
   assert.deepEqual(seen,["/api/history"+query+"&limit=5000","/api/history/daily"+query]);
+});
+
+test("command history proxy is authenticated and read-only",async t=>{
+  const seen=[];
+  const backend=http.createServer((req,res)=>{
+    seen.push(req.url);assert.equal(req.method,"GET");assert.equal(req.headers.authorization,"Bearer "+TOKEN);
+    res.writeHead(200,{"Content-Type":"application/json"});res.end(JSON.stringify({ok:true}));
+  });
+  const backendUrl=await listen(backend,t);
+  const root=await fs.mkdtemp(path.join(os.tmpdir(),"expo-commands-"));
+  t.after(()=>fs.rm(root,{recursive:true,force:true}));
+  await fs.writeFile(path.join(root,"index.html"),"<html>Bench</html>");
+  const base=await listen(createBenchServer({backendUrl,operatorToken:TOKEN,root}),t);
+  assert.equal((await fetch(base+"/commands/Test1")).status,200);
+  assert.equal((await fetch(base+"/api/commands?deviceId=Test1&limit=100")).status,200);
+  assert.equal((await fetch(base+"/api/commands/test-command-1")).status,200);
+  assert.equal((await fetch(base+"/api/commands/test-command-1?extra=1")).status,400);
+  assert.equal((await fetch(base+"/api/commands/test-command-1",{method:"POST"})).status,405);
+  assert.equal((await fetch(base+"/api/commands/test-command-1",{headers:{Origin:"https://other.invalid"}})).status,403);
+  assert.equal((await fetch(base+"/api/commands/a%2Fb")).status,404);
+  assert.deepEqual(seen,["/api/commands?deviceId=Test1&limit=100","/api/commands/test-command-1"]);
 });

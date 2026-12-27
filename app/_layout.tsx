@@ -36,7 +36,9 @@ export default function StackRoute() {
       <Stack.Screen name="index" options={{ title: "Thermostats" }} />
       <Stack.Screen name="settings/[id]" options={{ title: "Room settings", ...roomNavigation }} />
       <Stack.Screen name="history/[id]" options={{ title: "History", ...roomNavigation }} />
+      <Stack.Screen name="commands/[id]" options={{ title: "Commands", ...roomNavigation }} />
     </Stack>
   );
 }
+
 

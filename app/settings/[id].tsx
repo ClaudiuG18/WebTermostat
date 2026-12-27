@@ -58,6 +58,11 @@ function Details({ room }: { room: SensorData }) {
             <Text style={{color:"#fff",fontWeight:"600"}}>View history →</Text>
           </Pressable>
         </Link>
+        <Link href={{pathname:"/commands/[id]",params:{id:room.id}}} asChild>
+          <Pressable accessibilityRole="link" style={{backgroundColor:"#244453",padding:12,borderRadius:10,marginBottom:14,alignItems:"center"}}>
+            <Text style={{color:"#fff",fontWeight:"600"}}>Command history →</Text>
+          </Pressable>
+        </Link>
         <View className="bg-slate-800 rounded-2xl p-5 mb-4">
           <Text className="text-white text-2xl font-semibold mb-2">{measurement(room.temp, room.sensorValid, "°C")}</Text>
           <Text className="text-slate-300 mb-4">Reported setpoint: {room.setpoint}°C · Calibration: {room.calibTemp}°C</Text>
@@ -108,4 +113,5 @@ export default function Settings() {
   if (!room) return <View className="flex-1 bg-slate-950 p-5"><Text className="text-white">{connection === "loading" ? "Connecting…" : connection === "error" ? "Unable to load device" : "Room not found"}</Text></View>;
   return <Details key={room.id} room={room} />;
 }
+
 

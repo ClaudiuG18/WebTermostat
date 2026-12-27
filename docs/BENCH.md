@@ -8,9 +8,9 @@ configuration during this test.
 
 The exported web application requests /api/server relative to its own
 origin. The loopback-only Node bench server serves the exported files
-and forwards the control route and two read-only history routes with the operator bearer token
-loaded from a private environment file. It does not expose the ESP
-telemetry route or command-event routes. It is not a production web server
+and forwards the control route and explicitly permitted read-only history
+and command routes with the operator bearer token loaded from a private
+environment file. It does not expose the ESP telemetry route. It is not a production web server
 or a user authentication mechanism.
 
 ## Start
@@ -55,7 +55,7 @@ to other hosts. The backend link is HTTP on the isolated bench only.
 
 ## History verification
 
-Open Test1 settings and select View history. Choose 24 hours, 7 days or 30 days
+Open Test1 settings and select View history. Choose 1 hour, 6 hours, 24 hours, 7 days or 30 days
 for minute samples, or a daily period for UTC daily minimum/average/maximum
 statistics (including archived records). Raw history is paginated up to 5,000
 samples per request and uses a fixed end time per load. Missing time intervals
@@ -64,8 +64,18 @@ observed software command states, not measured relay runtime or energy use.
 
 Refresh reloads the period. Selecting a different period cancels the previous
 browser request. Empty periods and backend failures are distinct states.
-The local proxy exposes only GET /api/history and GET /api/history/daily in
-addition to POST /api/server.
+Fit data zooms to the available measurements without changing the selected
+query period. Time labels use a 24-hour clock.
+
+## Command history verification
+
+Open Test1 settings and select Command history. Filter the recorded protocol
+v2 commands by status, open a command, and inspect its acknowledgement events.
+Check the requested values, attempts, timestamps, persistence result and
+reason (if any). A legacy command has no acknowledged history.
+
+The local proxy allows POST /api/server and read-only GET /api/history,
+GET /api/history/daily, GET /api/commands and GET /api/commands/:commandId.
 
 ## Later deployment
 
@@ -76,6 +86,7 @@ server-to-server requests. Do not reuse the development token, expose
 the backend directly, or put a token in a static bundle. Review the
 actual reverse-proxy configuration before deploying.
 
-Command event history and deployment are separate follow-up work. The initial CI checks unit tests, TypeScript and web
-export; real hardware integration is performed by the tester.
+Deployment remains separate follow-up work. CI checks unit tests, TypeScript
+and web export; real hardware integration is performed by the tester.
+
 
